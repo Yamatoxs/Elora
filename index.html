@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR" data-type="software" data-site-kind="software" data-radius="soft" data-buttons="solid">
+<head>
+<meta charset="utf-8"><script>if(window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone===true)location.replace("./app.html");</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#08142E">
+<title>ELORA | App de treino para musculação e rotina semanal</title>
+<meta name="description" content="Conheça o ELORA, um app de treino para criar fichas de musculação, planejar sua rotina semanal e acompanhar cargas, volume e evolução.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<link rel="canonical" href="https://elora-coral.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ELORA">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://elora-coral.vercel.app/">
+<meta property="og:title" content="ELORA | App de treino para musculação e rotina semanal">
+<meta property="og:description" content="Crie fichas, planeje sua semana e registre cargas, repetições, volume e evolução com o ELORA.">
+<meta property="og:image" content="https://elora-coral.vercel.app/assets/elora-social-1200x630.png">
+<link rel="icon" href="./assets/elora-favicon-48-v22.png" type="image/png" sizes="48x48">
+<style>
+@font-face{font-family:"Baloo 2";src:url("./assets/fonts/Baloo2-latin.woff2") format("woff2");font-style:normal;font-weight:400 800;font-display:swap}
+:root{color-scheme:dark;--bg:#08090e;--surface:#11141d;--surface-raised:#171b26;--line:rgba(208,216,232,.14);--text:#f7f7f8;--muted:#b8bfcc;--accent:#ff606a;--accent-light:#ff838b;--brand-blue:#0e359d;--display:"Baloo 2",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:94px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{width:min(1260px,calc(100% - 64px));margin-inline:auto}
+.skip-link{position:fixed;z-index:100;top:8px;left:8px;padding:10px 15px;transform:translateY(-150%);border-radius:8px;background:var(--text);color:var(--bg);font-weight:750}
+.skip-link:focus{transform:translateY(0)}
+.topbar{position:fixed;z-index:50;inset:0 0 auto;height:76px;border-bottom:1px solid var(--line);background:rgba(8,9,14,.97)}
+.nav-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:800 25px/1 var(--display);letter-spacing:.08em}
+.brand-dot{color:var(--accent)}
+.nav-links{display:flex;align-items:center;gap:clamp(20px,3vw,42px);margin-left:auto;margin-right:clamp(16px,4vw,62px)}
+.nav-links a,.toplink{color:var(--muted);font-size:14px;font-weight:650;text-decoration:none;transition:color .18s ease}
+.nav-links a:hover,.toplink:hover{color:var(--text)}
+.toplink{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(255,96,106,.46);border-radius:9px;background:var(--accent);color:#16090c;font-weight:800;transition:transform .16s ease,background .16s ease}
+.toplink:hover{transform:translateY(-1px);background:var(--accent-light);color:#16090c}
+.toplink:active,.button:active{transform:translateY(1px)}
+main{padding-top:76px;padding-bottom:64px}
+.hero{position:relative;isolation:isolate;min-height:calc(100svh - 76px);display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;gap:clamp(34px,5.2vw,78px);padding:46px 0 54px}
+.hero::before{position:absolute;z-index:-1;content:"";width:min(68vw,850px);height:min(68vw,850px);right:-9%;top:50%;transform:translateY(-51%);border-radius:50%;background:radial-gradient(ellipse,rgba(125,7,28,.23),rgba(76,8,20,.12) 34%,transparent 70%);pointer-events:none}
+.hero-copy{position:relative;z-index:2;max-width:570px}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--accent-light);font-size:12px;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
+.eyebrow::before{content:"";width:21px;height:2px;border-radius:2px;background:var(--accent)}
+.hero h1{max-width:10ch;margin:21px 0 16px;font:800 clamp(58px,7.5vw,92px)/.91 var(--display);letter-spacing:-.055em;text-wrap:balance}
+.hero h1 span{color:var(--accent)}
+.hero-copy>p{max-width:48ch;margin:0;color:var(--muted);font-size:clamp(17px,1.35vw,19px);line-height:1.65}
+.actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:27px}
+.button{min-height:50px;padding:12px 20px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.035);color:var(--text);font:750 14px/1.2 var(--body);text-decoration:none;transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.button:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.075)}
+.button.primary{border-color:rgba(255,96,106,.6);background:var(--accent);color:#16090c;box-shadow:0 7px 24px rgba(255,53,75,.17)}
+.button.primary:hover{border-color:var(--accent-light);background:var(--accent-light);box-shadow:0 10px 30px rgba(255,53,75,.24)}
+.button:focus-visible,.toplink:focus-visible,.nav-links a:focus-visible,footer a:focus-visible{outline:3px solid var(--accent-light);outline-offset:4px}
+.hero-visual{position:relative;min-height:515px;display:grid;place-items:center;padding:14px 24px 24px 0}
+.workout-window{position:relative;width:min(100%,560px);padding:23px 25px 20px;overflow:hidden;border:1px solid rgba(204,214,236,.18);border-radius:19px;background:linear-gradient(155deg,rgba(24,29,42,.98),rgba(13,16,24,.98));box-shadow:0 28px 80px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.055)}
+.workout-window::before{position:absolute;top:0;left:22px;right:22px;height:1px;content:"";background:linear-gradient(90deg,transparent,rgba(255,255,255,.23),transparent)}
+.product-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.product-brand{font:800 15px/1 var(--display);letter-spacing:.13em}.product-brand span{color:var(--accent)}
+.session-state{display:inline-flex;align-items:center;gap:7px;color:#e5e7ee;font-size:11px;font-weight:750;letter-spacing:.04em}
+.session-state::before{width:7px;height:7px;content:"";border-radius:50%;background:var(--accent);box-shadow:0 0 12px rgba(255,96,106,.65)}
+.workout-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:21px 0 17px}
+.workout-heading small{color:var(--muted);font-size:12px}.workout-heading h2{margin:3px 0 0;font:750 28px/1.05 var(--display);letter-spacing:-.025em}
+.workout-date{padding-bottom:3px;color:var(--muted);font-size:12px;white-space:nowrap}
+.week-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.week-day{min-height:50px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid transparent;border-radius:8px;background:rgba(255,255,255,.035);color:var(--muted);font-size:10px;line-height:1.25}
+.week-day b{color:var(--text);font-size:12px}.week-day.active{border-color:rgba(255,96,106,.45);background:rgba(255,96,106,.12);color:var(--accent-light)}.week-day.active b{color:var(--text)}
+.exercise-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.exercise-row{min-height:66px;display:grid;grid-template-columns:37px minmax(0,1fr) auto;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.exercise-index{width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(255,96,106,.2);border-radius:9px;background:rgba(255,96,106,.07);color:var(--accent-light);font-size:11px;font-weight:800}
+.exercise-copy{min-width:0}.exercise-copy strong{display:block;overflow:hidden;color:var(--text);font-size:14px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}.exercise-copy span{display:block;color:var(--muted);font-size:12px}
+.exercise-meta{padding:6px 8px;border:1px solid rgba(255,255,255,.09);border-radius:6px;color:#e4e7ef;font-size:11px;white-space:nowrap}
+.preview-footer{margin-top:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}
+.preview-footer strong{color:var(--text);font-size:12px}
+.preview-progress{height:3px;margin-top:10px;overflow:hidden;border-radius:4px;background:rgba(255,255,255,.09)}.preview-progress span{display:block;width:62%;height:100%;border-radius:inherit;background:var(--accent)}
+.hero-mascot-motion,.hero-mascot-static{position:absolute;z-index:3;right:-1px;bottom:-4px;width:clamp(116px,17vw,190px);height:auto;display:block;object-fit:contain;filter:drop-shadow(0 10px 22px rgba(0,0,0,.36));pointer-events:none}.hero-mascot-static{display:none}
+.section{margin-top:clamp(96px,12vw,156px)}
+.section-heading{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:end;gap:42px;margin-bottom:35px}
+.section-heading h2{max-width:14ch;margin:12px 0 0;font:750 clamp(39px,5vw,58px)/.98 var(--display);letter-spacing:-.045em;text-wrap:balance}
+.intro{max-width:56ch;justify-self:end;margin:0;color:var(--muted);font-size:16px;line-height:1.75}
+.feature-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:stretch}
+.feature{position:relative;min-width:0;min-height:290px;padding:clamp(24px,3.2vw,38px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--surface);transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.feature:hover{transform:translateY(-2px);border-color:rgba(255,96,106,.34);background:#141722}
+.feature-volume{grid-column:span 7;min-height:340px;background:radial-gradient(ellipse at 85% 15%,rgba(105,9,28,.19),transparent 42%),var(--surface)}
+.feature-routine{grid-column:span 5}
+.feature-history{grid-column:1/-1;min-height:235px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:36px;background:var(--surface-raised)}
+.feature-number{position:absolute;top:24px;right:26px;color:rgba(255,255,255,.24);font:750 12px/1 var(--body);letter-spacing:.1em}
+.feature h3{max-width:17ch;margin:0 0 8px;font:750 clamp(23px,2.5vw,31px)/1.08 var(--display);letter-spacing:-.025em}
+.feature p{max-width:51ch;margin:0;color:var(--muted);font-size:15px;line-height:1.65}
+.volume-visual{width:min(100%,420px);height:105px;margin-bottom:30px;display:flex;align-items:flex-end;justify-content:space-around;gap:12px;border-bottom:1px solid rgba(207,216,233,.2);background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,rgba(207,216,233,.07) 26px)}
+.volume-column{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;color:var(--muted);font-size:10px}
+.volume-column i{width:min(56%,35px);height:var(--bar-height);display:block;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent-light),rgba(255,96,106,.44))}
+.routine-preview{width:100%;margin:0 0 25px;padding:0;list-style:none;border-top:1px solid var(--line)}
+.routine-preview li{min-height:42px;display:grid;grid-template-columns:51px minmax(0,1fr) auto;align-items:center;gap:9px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.routine-preview b{color:var(--text);font-size:12px}.routine-preview .routine-active{color:var(--accent-light)}
+.history-preview{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.history-preview li{min-height:48px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+.history-preview li:first-child{border-top:1px solid var(--line)}.history-preview strong{color:var(--text);font-size:14px;font-weight:650}
+.how{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(32px,7vw,100px);align-items:start}
+.how .section-heading{display:block;margin:0}.how .section-heading h2{max-width:9ch}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:7px 0 0;padding:0;list-style:none;counter-reset:step}
+.steps li{position:relative;min-width:0;padding:20px 5px 0 0;border-top:1px solid var(--line);counter-increment:step;color:var(--muted);font-size:14px;line-height:1.6}
+.steps li::before{content:"0" counter(step);display:block;margin-bottom:21px;color:var(--accent-light);font-size:12px;font-weight:800;letter-spacing:.08em}
+.steps strong{display:block;margin:0 0 7px;color:var(--text);font:700 20px/1.15 var(--display)}
+.faq .section-heading{margin-bottom:24px}
+.faq-list{border-top:1px solid var(--line)}
+.faq-item{padding:20px 0;border-bottom:1px solid var(--line)}
+.faq-item h3{margin:0 0 6px;font:700 19px/1.25 var(--display)}
+.faq-item p{max-width:75ch;margin:0;color:var(--muted);font-size:15px;line-height:1.7}
+.closing{margin-top:clamp(92px,11vw,142px);padding:34px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px 40px;border-top:1px solid var(--line)}
+.closing h2{max-width:15ch;margin:0;font:750 clamp(38px,5vw,58px)/.98 var(--display);letter-spacing:-.04em}
+.closing p{max-width:52ch;margin:0;color:var(--muted);font-size:16px}
+.closing .actions{grid-column:2;grid-row:1/span 2;margin:0}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .wrap{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+footer a{min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--text);font-weight:700;text-decoration:none}
+footer a:hover{color:var(--accent-light)}
+.demo-copy>p{max-width:42ch;margin:16px 0 20px;color:var(--muted);font-size:16px;line-height:1.7}
+.demo-copy h2{max-width:14ch;margin:12px 0 0;font:750 clamp(39px,5vw,58px)/.98 var(--display);letter-spacing:-.045em;text-wrap:balance}
+.demo-section .steps{grid-template-columns:1fr;gap:0;margin:0}
+.demo-section .steps li{min-height:76px;padding:13px 0;border-top-color:var(--line);font-size:14px}
+.demo-section .steps li::before{margin-bottom:4px}
+.demo-section .steps strong{margin-bottom:2px;font-size:19px}
+.demo-panel{min-width:0;padding:clamp(20px,3vw,30px);border:1px solid var(--line);border-radius:18px;background:linear-gradient(155deg,#1b1b26,#11141d);box-shadow:0 24px 58px rgba(0,0,0,.2)}
+.demo-panel-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+.demo-panel-brand{font:800 15px/1 var(--display);letter-spacing:.13em}.demo-panel-brand span{color:var(--accent)}
+.demo-label{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.demo-label::before{width:7px;height:7px;border-radius:50%;background:var(--accent);content:""}
+.demo-exercise-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:20px 0}
+.demo-exercise-heading small{color:var(--muted);font-size:12px}
+.demo-exercise-heading h3{margin:3px 0 0;font:750 27px/1.05 var(--display)}
+.demo-set-count{color:var(--accent-light);font-size:13px;font-weight:750;white-space:nowrap}
+.demo-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.demo-inputs label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:650}
+.demo-inputs input{width:100%;min-height:48px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#0c0d14;color:var(--text);font:700 16px var(--body)}
+.demo-inputs input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.demo-submit{width:100%;min-height:50px;margin-top:13px;padding:0 16px;border:1px solid rgba(255,96,106,.6);border-radius:10px;background:var(--accent);color:#16090c;font:750 14px var(--body);cursor:pointer;transition:background .16s ease,transform .16s ease}
+.demo-submit:hover{transform:translateY(-1px);background:var(--accent-light)}.demo-submit:active{transform:translateY(1px)}
+.demo-progress{height:5px;margin-top:20px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.09)}
+.demo-progress span{display:block;width:0;height:100%;border-radius:inherit;background:var(--accent);transition:width .24s ease}
+.demo-status{min-height:24px;margin:10px 0 0;color:var(--muted);font-size:12px}
+.demo-note{margin:17px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}@media(max-width:960px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px}.hero h1{font-size:clamp(54px,7vw,72px)}.hero-visual{min-height:465px;padding-right:8px}.workout-window{padding:20px 19px 18px}.hero-mascot-motion,.hero-mascot-static{right:-12px;width:145px}.feature-volume{grid-column:span 6}.feature-routine{grid-column:span 6}.feature-history{grid-template-columns:1fr;gap:17px}}
+@media(max-width:760px){.wrap{width:min(100% - 40px,620px)}.topbar{height:68px}.nav-links{gap:18px;margin-right:8px}.nav-links a{font-size:13px}.toplink{min-height:42px;padding-inline:14px;font-size:13px}main{padding-top:68px}.hero{min-height:calc(100svh - 68px);grid-template-columns:1fr;gap:21px;padding:42px 0 34px}.hero-copy{max-width:620px}.hero h1{max-width:11ch;margin-top:14px;font-size:clamp(54px,10vw,74px)}.hero-visual{min-height:390px;padding:0 26px 13px 0}.workout-window{width:min(100%,530px)}.hero-mascot-motion,.hero-mascot-static{right:-3px;bottom:-8px;width:clamp(112px,20vw,150px)}.section{margin-top:100px}.section-heading{grid-template-columns:1fr;gap:15px;margin-bottom:27px}.intro{justify-self:start}.feature-volume,.feature-routine{min-height:300px}.how{grid-template-columns:1fr;gap:28px}.how .section-heading h2{max-width:14ch}.closing{grid-template-columns:1fr auto;gap:15px 20px}.closing .actions{grid-column:2;grid-row:1/span 2}}
+@media(max-width:540px){.wrap{width:calc(100% - 32px)}.nav-inner{gap:12px}.brand{font-size:22px}.nav-links{display:none}.toplink{min-height:40px;padding-inline:13px}.hero{gap:16px;padding-top:22px;padding-bottom:20px}.hero h1{max-width:14ch;font-size:clamp(49px,13vw,64px)}.hero-copy>p{font-size:16px}.actions{display:grid;grid-template-columns:1fr;margin-top:20px}.button{width:100%;min-height:49px}.hero-visual{min-height:310px;padding:0 14px 10px 0}.workout-window{padding:17px 14px 15px;border-radius:15px}.product-top{padding-bottom:13px}.product-brand{font-size:13px}.session-state{font-size:10px}.workout-heading{margin:15px 0 12px}.workout-heading h2{font-size:24px}.workout-heading small,.workout-date{font-size:11px}.week-strip{gap:5px;margin-bottom:10px}.week-day{min-height:43px;font-size:9px}.exercise-row{min-height:57px;grid-template-columns:30px minmax(0,1fr) auto;gap:8px}.exercise-index{width:27px;height:27px;font-size:10px}.exercise-copy strong{font-size:12px}.exercise-copy span,.exercise-meta{font-size:10px}.exercise-meta{padding:5px 6px}.exercise-row:nth-child(n+3){display:none}.preview-footer{margin-top:12px;font-size:10px}.preview-footer strong{font-size:11px}.hero-mascot-motion,.hero-mascot-static{right:-5px;bottom:-4px;width:104px}.section{margin-top:83px}.section-heading h2{font-size:42px}.intro{font-size:15px}.feature-grid{grid-template-columns:1fr;gap:10px}.feature-volume,.feature-routine,.feature-history{grid-column:1;min-height:0;padding:23px 21px}.feature-volume{min-height:288px}.feature-routine{min-height:275px}.feature-history{display:flex;align-items:stretch;gap:18px}.feature h3{font-size:25px}.feature p{font-size:14px}.feature-number{top:19px;right:20px}.volume-visual{height:88px;margin-bottom:23px}.how{gap:21px}.steps{grid-template-columns:1fr;gap:14px}.steps li{padding-top:14px}.steps li::before{margin-bottom:10px}.steps strong{font-size:19px}.faq-item{padding:17px 0}.faq-item h3{font-size:18px}.faq-item p{font-size:14px}.closing{display:block;margin-top:84px;padding-top:26px}.closing h2{font-size:42px}.closing p{margin-top:11px;font-size:15px}.closing .actions{margin-top:19px}.closing .button{width:100%}footer .wrap{min-height:68px;align-items:flex-start;justify-content:center;flex-direction:column;gap:0}footer span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){.hero-mascot-motion{display:none}.hero-mascot-static{display:block}}[data-enter]{animation:hero-enter .62s cubic-bezier(.2,.75,.25,1) both}
+.hero-visual[data-enter]{animation-delay:.09s}
+@keyframes hero-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){[data-enter]{animation:none!important}}
+@media(min-width:1200px){
+  .wrap{width:min(1480px,calc(100% - 96px))}
+  .brand{font-size:25px}
+  .nav-links{gap:clamp(22px,2.7vw,40px)}
+  .nav-links a,.toplink{font-size:14px}
+  .toplink{min-height:46px;padding-inline:20px}
+  .hero{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(48px,4.5vw,80px);padding:42px 0 50px}
+  .eyebrow{gap:10px;font-size:12px}
+  .hero h1{max-width:10.5ch;font-size:clamp(60px,5.4vw,92px)}
+  .hero-copy>p{max-width:48ch;font-size:clamp(18px,1.15vw,20px)}
+  .actions{gap:12px;margin-top:26px}
+  .button{min-height:52px;padding:12px 22px;font-size:14px}
+  .hero-visual{min-height:560px;padding:14px 28px 20px 0}
+  .workout-window{width:min(100%,640px);padding:26px 28px 23px;border-radius:20px}
+  .product-top{padding-bottom:18px}
+  .product-brand{font-size:16px}
+  .session-state{font-size:12px}
+  .workout-heading{margin:20px 0 16px}
+  .workout-heading small,.workout-date{font-size:13px}
+  .workout-heading h2{font-size:30px}
+  .week-strip{gap:8px;margin-bottom:14px}
+  .week-day{min-height:54px;font-size:11px}
+  .week-day b{font-size:13px}
+  .exercise-row{min-height:68px;grid-template-columns:40px minmax(0,1fr) auto;gap:12px}
+  .exercise-index{width:34px;height:34px;font-size:12px}
+  .exercise-copy strong{font-size:16px}
+  .exercise-copy span{font-size:13px}
+  .exercise-meta{padding:6px 8px;font-size:12px}
+  .preview-footer{margin-top:16px;font-size:12px}
+  .preview-footer strong{font-size:13px}
+  .hero-mascot-motion,.hero-mascot-static{right:0;bottom:-4px;width:clamp(140px,10vw,180px)}
+  .section{margin-top:clamp(100px,7.5vw,140px)}
+  .section-heading{gap:48px;margin-bottom:34px}
+  .section-heading h2{font-size:clamp(48px,3.8vw,64px)}
+  .intro{font-size:16px}
+  .feature-grid{gap:16px}
+  .feature{min-height:310px;padding:30px;border-radius:16px}
+  .feature-volume{min-height:360px}
+  .feature-history{min-height:240px;gap:36px}
+  .feature-number{top:25px;right:28px;font-size:12px}
+  .feature h3{font-size:clamp(27px,1.9vw,32px)}
+  .feature p{font-size:15px}
+  .volume-visual{height:115px;margin-bottom:30px}
+  .volume-column{font-size:11px}
+  .routine-preview{margin-bottom:24px}
+  .routine-preview li{min-height:44px;font-size:13px}
+  .history-preview li{min-height:50px;font-size:13px}
+  .history-preview strong{font-size:15px}
+  .how{gap:clamp(48px,4.5vw,74px)}
+  .demo-copy>p{font-size:16px}
+  .demo-section .steps li{min-height:76px;font-size:15px}
+  .demo-section .steps li::before{font-size:13px}
+  .demo-section .steps strong{font-size:20px}
+  .demo-panel{padding:30px}
+  .demo-panel-top{padding-bottom:18px}
+  .demo-panel-brand{font-size:16px}
+  .demo-label{font-size:12px}
+  .demo-exercise-heading{margin:22px 0}
+  .demo-exercise-heading small{font-size:13px}
+  .demo-exercise-heading h3{font-size:30px}
+  .demo-set-count{font-size:14px}
+  .demo-inputs{gap:12px}
+  .demo-inputs label{font-size:13px}
+  .demo-inputs input{min-height:52px;font-size:16px}
+  .demo-submit{min-height:54px;font-size:14px}
+  .demo-progress{margin-top:20px}
+  .demo-status{font-size:13px}
+  .demo-note{font-size:12px}
+  .faq-item{padding:20px 0}
+  .faq-item h3{font-size:19px}
+  .faq-item p{font-size:15px}
+  .closing{gap:14px 36px;padding-top:34px}
+  .closing h2{font-size:clamp(48px,3.8vw,64px)}
+  .closing p{font-size:16px}
+  footer,footer a{font-size:14px}
+  footer .wrap{min-height:80px}
+}<style>
+.hero::before{right:0}
+@media(min-width:960px) and (max-width:1199px){
+  .wrap{width:calc(100% - 48px)}
+  .hero{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(28px,3vw,38px);padding:36px 0 44px}
+  .hero h1{max-width:11.5ch;font-size:clamp(58px,6.4vw,72px)}
+  .hero-copy>p{font-size:clamp(16px,1.5vw,18px)}
+  .actions{gap:10px;margin-top:24px}
+  .button{min-height:50px;padding:12px 18px;font-size:14px}
+  .hero-visual{min-height:470px;padding:12px 12px 18px 0}
+  .workout-window{padding:20px 18px}
+  .workout-heading h2{font-size:27px}
+  .week-day{min-height:48px;font-size:10px}
+  .exercise-row{min-height:62px}
+  .hero-mascot-motion,.hero-mascot-static{right:0;width:clamp(128px,11vw,150px)}
+  .section{margin-top:clamp(88px,9vw,112px)}
+  .section-heading{gap:32px;margin-bottom:28px}
+  .section-heading h2{font-size:clamp(42px,4.1vw,50px)}
+  .intro{font-size:16px}
+  .feature-grid{gap:12px}
+  .feature{min-height:270px;padding:24px}
+  .feature-volume{min-height:310px}
+  .feature-history{min-height:220px;gap:24px}
+  .feature h3{font-size:clamp(24px,2.4vw,28px)}
+  .feature p{font-size:14px}
+  .routine-preview li{min-height:40px;font-size:12px}
+  .routine-preview b{font-size:12px}
+  .history-preview li{min-height:46px;font-size:13px}
+  .history-preview strong{font-size:14px}
+  .steps li{font-size:14px}
+  .steps li::before{font-size:12px}
+  .steps strong{font-size:18px}
+  .demo-panel{padding:24px}
+  .demo-copy>p,.closing p{font-size:16px}
+  .faq-item{padding:18px 0}
+  .faq-item h3{font-size:18px}
+  .faq-item p{font-size:14px}
+  .closing h2{font-size:clamp(44px,4.1vw,54px)}
+  footer,footer a{font-size:13px}
+}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"ELORA — app de treino para musculação","url":"https://elora-coral.vercel.app/","inLanguage":"pt-BR","isPartOf":{"@type":"WebSite","name":"ELORA","url":"https://elora-coral.vercel.app/"}}</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+
+<script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};</script>
+
+</head>
+<body>
+<header class="topbar"><div class="wrap nav-inner"><a class="skip-link" href="#top">Pular para o conteúdo</a><a class="brand" href="#top" aria-label="ELORA início">ELORA<span class="brand-dot">.</span></a><nav class="nav-links" aria-label="Navegação principal"><a href="#recursos">Recursos</a><a href="#como-funciona">Como funciona</a><a href="#duvidas">Dúvidas</a></nav><a class="toplink" href="./app.html">Abrir o app <span aria-hidden="true">↗</span></a></div></header>
+<main class="wrap" id="top">
+<section class="hero" aria-labelledby="hero-title"><div class="hero-copy" data-enter><div class="eyebrow">Treino de musculação em um só lugar</div><h1 id="hero-title">Seu treino, no seu <span>ritmo.</span></h1><p>Crie fichas, organize sua rotina semanal e registre cada sessão. O ELORA reúne os detalhes do treino para você acompanhar sua evolução com clareza.</p><div class="actions"><a class="button primary" href="./app.html">Começar a usar o ELORA <span aria-hidden="true">→</span></a><a class="button" href="#recursos">Explorar recursos <span aria-hidden="true">↓</span></a></div></div><div class="hero-visual" role="group" data-enter aria-label="Prévia da tela de treino do ELORA"><div class="workout-window"><div class="product-top"><span class="product-brand">ELORA<span>.</span></span><span class="session-state">SESSÃO DE TREINO</span></div><div class="workout-heading"><div><small>ROTINA SEMANAL</small><h2>Upper A</h2></div><span class="workout-date">Segunda-feira</span></div><div class="week-strip" aria-label="Semana de treino"><span class="week-day active"><b>SEG</b>Treino A</span><span class="week-day"><b>TER</b>Descanso</span><span class="week-day"><b>QUA</b>Treino B</span><span class="week-day"><b>QUI</b>Descanso</span><span class="week-day"><b>SEX</b>Treino C</span></div><ul class="exercise-list" aria-label="Exemplos de exercícios"><li class="exercise-row"><span class="exercise-index">01</span><span class="exercise-copy"><strong>Supino reto</strong><span>Peito · 3 séries</span></span><span class="exercise-meta">8–10 reps</span></li><li class="exercise-row"><span class="exercise-index">02</span><span class="exercise-copy"><strong>Remada baixa</strong><span>Costas · 3 séries</span></span><span class="exercise-meta">10–12 reps</span></li><li class="exercise-row"><span class="exercise-index">03</span><span class="exercise-copy"><strong>Desenvolvimento</strong><span>Ombros · 3 séries</span></span><span class="exercise-meta">10 reps</span></li></ul><div class="preview-footer"><span>Exemplo de ficha</span><strong>Exercícios e séries organizados</strong></div></div><video class="hero-mascot-motion" autoplay muted loop playsinline preload="metadata" aria-hidden="true" poster="./assets/elora-mascot-training.png"><source src="./assets/elora-mascot-training-animation.webm" type="video/webm"></video><img class="hero-mascot-static" src="./assets/elora-mascot-training.png" alt="Mascote do ELORA treinando com um halter"></div></section>
+<section class="section" id="recursos" aria-labelledby="resources-title"><div class="section-heading"><div><div class="eyebrow">Do planejamento ao histórico</div><h2 id="resources-title">Tudo do seu treino, reunido.</h2></div><p class="intro">Monte fichas, planeje seus dias e acompanhe registros no mesmo lugar. O ELORA ajuda a manter a rotina organizada sem tirar o foco do treino.</p></div><div class="feature-grid"><article class="feature feature-volume"><span class="feature-number" aria-hidden="true">01 / REGISTROS</span><div class="volume-visual" aria-hidden="true"><span class="volume-column"><i style="--bar-height:46%"></i>Peito</span><span class="volume-column"><i style="--bar-height:74%"></i>Costas</span><span class="volume-column"><i style="--bar-height:58%"></i>Pernas</span><span class="volume-column"><i style="--bar-height:88%"></i>Ombros</span><span class="volume-column"><i style="--bar-height:65%"></i>Braços</span></div><h3>Entenda sua evolução.</h3><p>Registre cargas e repetições, reveja o volume por grupo muscular e encontre seus recordes pessoais.</p></article><article class="feature feature-routine"><span class="feature-number" aria-hidden="true">02 / ROTINA</span><ol class="routine-preview" aria-label="Exemplo de divisão semanal"><li><b class="routine-active">SEG</b><strong>Upper A</strong><span>Ficha</span></li><li><b>TER</b><span>Recuperação</span><span>Descanso</span></li><li><b>QUA</b><strong>Lower A</strong><span>Ficha</span></li><li><b>QUI</b><span>Recuperação</span><span>Descanso</span></li></ol><h3>Planeje a semana.</h3><p>Distribua suas fichas nos dias de treino e deixe os descansos previstos na rotina.</p></article><article class="feature feature-history"><div><span class="feature-number" aria-hidden="true">03 / HISTÓRICO</span><h3>Seu histórico acompanha cada sessão.</h3><p>Volte aos treinos anteriores para consultar exercícios, séries, cargas e repetições registradas.</p></div><ul class="history-preview" aria-label="Informações salvas no histórico"><li><span>Ficha de treino</span><strong>Exercícios e séries</strong></li><li><span>Sessão registrada</span><strong>Cargas e repetições</strong></li><li><span>Resumo da semana</span><strong>Volume e recordes</strong></li></ul></article></div></section>
+<section class="how section demo-section" id="como-funciona" aria-labelledby="how-title"><div class="demo-copy"><div class="eyebrow">Comece no seu ritmo</div><h2 id="how-title">Experimente registrar uma série.</h2><p>Veja como o ELORA organiza uma sessão: escolha a carga, registre as repetições e acompanhe as séries concluídas.</p><ol class="steps"><li><strong>Monte suas fichas</strong>Adicione exercícios, séries, repetições e observações.</li><li><strong>Organize sua rotina</strong>Escolha quais fichas fazer em cada dia da semana.</li><li><strong>Acompanhe seu treino</strong>Registre resultados e consulte o histórico quando quiser.</li></ol></div><form class="demo-panel" id="demoWorkout" aria-label="Demonstração de registro de série" data-enter><div class="demo-panel-top"><span class="demo-panel-brand">ELORA<span>.</span></span><span class="demo-label">Sessão de exemplo</span></div><div class="demo-exercise-heading"><div><small>PEITO · TREINO A</small><h3>Supino reto</h3></div><span class="demo-set-count" id="demoSetCount">Série 0 de 3</span></div><div class="demo-inputs"><label for="demoLoad">Carga (kg)<input id="demoLoad" name="load" type="number" inputmode="decimal" min="0" max="600" step="0.25" value="40" required></label><label for="demoReps">Repetições<input id="demoReps" name="reps" type="number" inputmode="numeric" min="1" max="100" step="1" value="8" required></label></div><button class="demo-submit" id="demoRegister" type="button">Registrar série 1</button><div class="demo-progress" role="progressbar" aria-label="Séries registradas na demonstração" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span id="demoProgress"></span></div><p class="demo-status" id="demoStatus" aria-live="polite">Ainda nenhuma série registrada.</p><p class="demo-note">Demonstração com dados de exemplo. Nada é salvo no seu app.</p></form></section>
+<section class="faq section" id="duvidas" aria-labelledby="faq-title"><div class="section-heading"><div><div class="eyebrow">Perguntas frequentes</div><h2 id="faq-title">Dúvidas sobre o ELORA.</h2></div></div><div class="faq-list"><article class="faq-item"><h3>O ELORA funciona no celular e no computador?</h3><p>Sim. Você pode abrir o ELORA pelo navegador no celular ou no computador e instalar o app web nos dispositivos compatíveis.</p></article><article class="faq-item"><h3>Posso levar minhas fichas para outro aparelho?</h3><p>Sim. Exporte fichas ou rotinas e crie um backup completo para transferir seus dados manualmente.</p></article><article class="faq-item"><h3>Onde ficam salvos meus registros?</h3><p>Seus dados ficam armazenados neste navegador e dispositivo. Use a opção de backup para guardar uma cópia e restaurá-la quando precisar.</p></article></div></section>
+<section class="closing" aria-labelledby="closing-title"><h2 id="closing-title">Deixe o próximo treino organizado.</h2><p>Crie suas fichas, planeje a semana e acompanhe sua evolução com o ELORA.</p><div class="actions"><a class="button primary" href="./app.html">Abrir o app ELORA <span aria-hidden="true">↗</span></a></div></section>
+</main>
+<footer><div class="wrap"><span>ELORA — aplicativo de treino de musculação</span><a href="./app.html">Ir para o app <span aria-hidden="true">↗</span></a></div></footer>
+<script>
+(()=>{const form=document.getElementById("demoWorkout"),button=document.getElementById("demoRegister"),count=document.getElementById("demoSetCount"),bar=document.getElementById("demoProgress"),progress=bar?.parentElement,status=document.getElementById("demoStatus"),load=document.getElementById("demoLoad"),reps=document.getElementById("demoReps");if(!form||!button||!count||!bar||!progress||!status||!load||!reps)return;let sets=0;button.addEventListener("click",()=>{if(sets===3){sets=0;count.textContent="Série 0 de 3";bar.style.width="0%";progress.setAttribute("aria-valuenow","0");status.textContent="Demonstração reiniciada. Registre a primeira série quando quiser.";button.textContent="Registrar série 1";return}if(!form.reportValidity())return;sets+=1;count.textContent="Série "+sets+" de 3";bar.style.width=(sets/3*100)+"%";progress.setAttribute("aria-valuenow",String(sets));status.textContent=sets===3?"Sessão de exemplo concluída: 3 séries de "+load.value+" kg × "+reps.value+" repetições.":"Série "+sets+" registrada: "+load.value+" kg × "+reps.value+" repetições.";button.textContent=sets===3?"Recomeçar demonstração":"Registrar série "+(sets+1)})})();
+</script></body>
+</html>

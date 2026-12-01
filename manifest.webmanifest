@@ -1,0 +1,33 @@
+{
+  "id": "./index.html",
+  "name": "ELORA — BY AUGUSTO",
+  "short_name": "ELORA",
+  "description": "App de treino de musculação para criar fichas, organizar rotinas semanais e acompanhar a evolução.",
+  "lang": "pt-BR",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0E359D",
+  "theme_color": "#0E359D",
+  "icons": [
+    {
+      "src": "./assets/elora-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/elora-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/elora-icon-v22.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
