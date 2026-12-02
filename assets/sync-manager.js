@@ -26,6 +26,7 @@
   let forcedMigration = false;
   let ownerConsentUser = null;
   let publicIdRequest = null;
+  let publicIdLoadedForUser = null;
   let lastAuthUnlocked = false;
   let recoveryMode = false;
   let authModeController = () => {};
@@ -289,24 +290,30 @@
     if (!userId) return '';
     const cacheKey = `${PUBLIC_ID_CACHE_KEY}:${userId}`;
     const cached = originalGet.call(localStorage, cacheKey) || '';
-    if (cached && !refresh) return cached;
+    if (cached && !refresh && (publicIdLoadedForUser === userId || !navigator.onLine || !session?.user)) return cached;
     if (!navigator.onLine || !session?.user) return cached;
     if (publicIdRequest?.userId === userId) return publicIdRequest.promise;
 
     const request = (async () => {
-      const client = await getClient();
-      const { data, error } = await client
-        .from('elora_public_profiles')
-        .select('public_id')
-        .eq('user_id', userId)
-        .maybeSingle();
-      if (error) throw error;
-      const publicId = String(data?.public_id || '');
-      if (publicId) {
-        originalSet.call(localStorage, cacheKey, publicId);
-        window.dispatchEvent(new CustomEvent('elora-public-id', { detail: { userId, publicId } }));
+      try {
+        const client = await getClient();
+        const { data, error } = await client
+          .from('elora_public_profiles')
+          .select('public_id')
+          .eq('user_id', userId)
+          .maybeSingle();
+        if (error) throw error;
+        const publicId = String(data?.public_id || '');
+        publicIdLoadedForUser = userId;
+        if (publicId) {
+          originalSet.call(localStorage, cacheKey, publicId);
+          window.dispatchEvent(new CustomEvent('elora-public-id', { detail: { userId, publicId } }));
+        }
+        return publicId || cached;
+      } catch (error) {
+        if (cached) return cached;
+        throw error;
       }
-      return publicId;
     })();
     publicIdRequest = { userId, promise: request };
     try {
@@ -324,6 +331,7 @@
     supabaseClient = await api.getSupabaseClient();
     supabaseClient.auth.onAuthStateChange((event, nextSession) => {
       session = nextSession;
+      if (event === 'SIGNED_IN' || event === 'USER_UPDATED') publicIdLoadedForUser = null;
       if (event === 'PASSWORD_RECOVERY') { recoveryMode = true; authModeController('recovery'); }
       else if (event === 'SIGNED_OUT') { recoveryMode = false; }
       notify();
