@@ -7,6 +7,7 @@
   const ACCOUNT_KEY = 'elora_sync_account_v1';
   const GUEST_KEY = 'elora_guest_mode_v1';
   const FORCE_MIGRATION_KEY = 'elora_sync_force_migration_v1';
+  const FORCE_MIGRATION_REASON_KEY = 'elora_sync_force_migration_reason_v1';
   const originalGet = Storage.prototype.getItem;
   const originalSet = Storage.prototype.setItem;
   const originalRemove = Storage.prototype.removeItem;
@@ -38,6 +39,14 @@
     return meta;
   }
   function writeMeta(meta) { originalSet.call(localStorage, META_KEY, JSON.stringify(meta)); window.dispatchEvent(new Event('elora-sync-status')); }
+  function clearLegacyMigrationTombstones() {
+    const meta = readMeta();
+    let changed = false;
+    for (const [key, entry] of Object.entries(meta.records)) {
+      if (entry?.deletedAt) { delete meta.records[key]; changed = true; }
+    }
+    if (changed) writeMeta(meta);
+  }
   function isTrackedKey(key) {
     if (!key || key === META_KEY || key === GUEST_KEY || key.startsWith('elora_sync_') || key.startsWith('sb-') || key.startsWith('elora_update_notice_v')) return false;
     return key === KEY || key === 'forge_active_session' || key === 'elora_theme' || key.startsWith('forge_') || key.startsWith('elora_');
@@ -459,14 +468,19 @@
     try {
       const client = await getClient();
       const migrationRequested = originalGet.call(localStorage, FORCE_MIGRATION_KEY) === '1';
-      if (migrationRequested) {
+      const migrationReason = originalGet.call(localStorage, FORCE_MIGRATION_REASON_KEY);
+      if (migrationRequested && migrationReason === 'account-link') {
         forcedMigration = true;
+      } else if (migrationRequested) {
+        originalRemove.call(localStorage, FORCE_MIGRATION_KEY);
+        originalRemove.call(localStorage, FORCE_MIGRATION_REASON_KEY);
+        clearLegacyMigrationTombstones();
       }
       markMigration(session.user.id);
-      if (!forcedMigration && originalGet.call(localStorage, FORCE_MIGRATION_KEY) === '1') {
+      if (originalGet.call(localStorage, FORCE_MIGRATION_KEY) === '1') {
         originalRemove.call(localStorage, FORCE_MIGRATION_KEY);
-      }
-      const remote = await pullCloud(client);
+        originalRemove.call(localStorage, FORCE_MIGRATION_REASON_KEY);
+      }      const remote = await pullCloud(client);
       const profileKey = 'state:profile:value';
       const localState = json(originalGet.call(localStorage, KEY), {}) || {};
       const localProfile = localState.profile || {};
@@ -580,11 +594,13 @@
         notify(); return;
       }
       forcedMigration = true;
+      originalSet.call(localStorage, FORCE_MIGRATION_REASON_KEY, 'account-link');
       originalSet.call(localStorage, FORCE_MIGRATION_KEY, '1');
       ownerConsentUser = session.user.id;
     }
     if (enteringFromGuest) {
       forcedMigration = true;
+      originalSet.call(localStorage, FORCE_MIGRATION_REASON_KEY, 'account-link');
       originalSet.call(localStorage, FORCE_MIGRATION_KEY, '1');
     }
     originalRemove.call(localStorage, GUEST_KEY);
