@@ -5,6 +5,7 @@
   const META_KEY = 'elora_sync_meta_v1';
   const OWNER_KEY = 'elora_sync_owner_v1';
   const ACCOUNT_KEY = 'elora_sync_account_v1';
+  const PUBLIC_ID_CACHE_KEY = 'elora_sync_public_id_v1';
   const GUEST_KEY = 'elora_guest_mode_v1';
   const FORCE_MIGRATION_KEY = 'elora_sync_force_migration_v1';
   const FORCE_MIGRATION_REASON_KEY = 'elora_sync_force_migration_reason_v1';
@@ -24,6 +25,7 @@
   let lastMessageError = false;
   let forcedMigration = false;
   let ownerConsentUser = null;
+  let publicIdRequest = null;
   let lastAuthUnlocked = false;
   let recoveryMode = false;
   let authModeController = () => {};
@@ -270,7 +272,49 @@
     if (eraseCloud) eraseCloud.disabled = !session?.user || !navigator.onLine;
     setFeedback(lastMessage, lastMessageError);
   }
-  function notify() { renderAccountUI(); }
+  function notify() {
+    renderAccountUI();
+    window.dispatchEvent(new Event('elora-account-state-change'));
+  }
+
+  function knownAccountUserId() {
+    if (isGuestMode()) return null;
+    if (session?.user?.id) return session.user.id;
+    const shadow = accountShadow();
+    return !shadow.signedOut && shadow.userId ? shadow.userId : null;
+  }
+
+  async function getPublicId({ refresh = false } = {}) {
+    const userId = knownAccountUserId();
+    if (!userId) return '';
+    const cacheKey = `${PUBLIC_ID_CACHE_KEY}:${userId}`;
+    const cached = originalGet.call(localStorage, cacheKey) || '';
+    if (cached && !refresh) return cached;
+    if (!navigator.onLine || !session?.user) return cached;
+    if (publicIdRequest?.userId === userId) return publicIdRequest.promise;
+
+    const request = (async () => {
+      const client = await getClient();
+      const { data, error } = await client
+        .from('elora_public_profiles')
+        .select('public_id')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (error) throw error;
+      const publicId = String(data?.public_id || '');
+      if (publicId) {
+        originalSet.call(localStorage, cacheKey, publicId);
+        window.dispatchEvent(new CustomEvent('elora-public-id', { detail: { userId, publicId } }));
+      }
+      return publicId;
+    })();
+    publicIdRequest = { userId, promise: request };
+    try {
+      return await request;
+    } finally {
+      if (publicIdRequest?.promise === request) publicIdRequest = null;
+    }
+  }
 
   async function getClient() {
     if (supabaseClient) return supabaseClient;
@@ -853,6 +897,6 @@
     if (navigator.onLine) initializeAuth();
   }
 
-  window.ELORASync = { syncNow, signOut, signIn, prepareErase, suspendLocalTracking, get status() { return { configured, signedIn: Boolean(session?.user), guest: isGuestMode(), pending: pendingCount(), online: navigator.onLine }; } };
+  window.ELORASync = { syncNow, signOut, signIn, getPublicId, prepareErase, suspendLocalTracking, get status() { const shadow = accountShadow(); return { configured, signedIn: Boolean(session?.user), hasAccount: Boolean(!isGuestMode() && (session?.user || (!shadow.signedOut && shadow.userId))), guest: isGuestMode(), pending: pendingCount(), online: navigator.onLine }; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindAccountUI, { once: true }); else bindAccountUI();
 })();

@@ -22,6 +22,23 @@
       setProfileFeedback(message||t('Perfil salvo neste aparelho; envio pendente.','Profile saved on this device; sync pending.'),feedback?.dataset.error==='true','sync');
     }).catch(error=>setProfileFeedback(error?.message||t('Perfil salvo neste aparelho; não foi possível sincronizar.','Profile saved on this device; sync failed.'),true,'sync'));
   }
+  let publicIdRenderTicket=0;
+  function renderAccountPublicId(syncStatus){
+    const row=$('settingsProfilePublicIdRow'),valueNode=$('settingsProfilePublicIdValue'),help=$('settingsProfilePublicIdHelp'),copy=$('settingsProfileCopyId');if(!row||!valueNode)return;
+    const ticket=++publicIdRenderTicket,available=Boolean(syncStatus?.hasAccount&&!syncStatus?.guest);row.hidden=!available;
+    if(!available){valueNode.textContent='';if(copy)copy.disabled=true;return}
+    valueNode.textContent=t('Carregando…','Loading…');if(help)help.textContent=t('Seu identificador permanente para futuras funções do ELORA.','Your permanent identifier for future ELORA features.');if(copy)copy.disabled=true;
+    Promise.resolve(window.ELORASync?.getPublicId?.()).then(publicId=>{
+      if(ticket!==publicIdRenderTicket)return;
+      if(publicId){valueNode.textContent=publicId;if(help)help.textContent=t('ID permanente da sua conta.','Permanent ID for your account.');if(copy)copy.disabled=false;return}
+      valueNode.textContent=t('ID ainda não disponível','ID not available yet');
+      if(help)help.textContent=navigator.onLine?t('Aplique a atualização de ID no Supabase e entre novamente.','Apply the public ID update in Supabase, then sign in again.'):t('Conecte à internet para carregar o ID da sua conta.','Connect to the internet to load your account ID.');
+    }).catch(()=>{
+      if(ticket!==publicIdRenderTicket)return;
+      valueNode.textContent=t('ID ainda não disponível','ID not available yet');
+      if(help)help.textContent=navigator.onLine?t('Aplique a atualização de ID no Supabase e entre novamente.','Apply the public ID update in Supabase, then sign in again.'):t('Conecte à internet para carregar o ID da sua conta.','Connect to the internet to load your account ID.');
+    });
+  }
   function renderProfile(){
     const state=read(),profile=state.profile||{},name=String(profile.name||'').trim(),avatar=String(profile.avatarData||'');
     for(const [imageId,initialId] of [['headerProfileImage','headerProfileInitials'],['popoverProfileImage','popoverProfileInitials'],['settingsProfileImage','settingsProfileInitials']]){
@@ -33,6 +50,7 @@
     if($('settingsProfileName')&&document.activeElement!==$('settingsProfileName'))$('settingsProfileName').value=name;
     if($('popoverProfileName'))$('popoverProfileName').textContent=name||'Seu perfil';
     const syncStatus=window.ELORASync?.status||{},guest=Boolean(syncStatus.guest),signOut=$('settingsAccountSignOut'),signIn=$('settingsAccountOpenSignIn');
+    renderAccountPublicId(syncStatus);
     if($('popoverProfileEmail'))$('popoverProfileEmail').textContent=guest?t('Modo convidado · neste aparelho','Guest mode · this device'):readAccount()?.email||t('Perfil neste dispositivo','Profile on this device');
     if(signOut){signOut.textContent=t('Sair da conta','Sign out');signOut.hidden=guest}
     if(signIn)signIn.hidden=Boolean(syncStatus.signedIn&&!guest);
@@ -126,6 +144,7 @@
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu&&!menu.hidden){closeMenu();button?.focus()}});
     $('settingsProfileSave')?.addEventListener('click',()=>{const input=$('settingsProfileName'),name=String(input?.value||'').trim();if(!name){setProfileFeedback(t('Digite seu nome para salvar o perfil.','Enter your name to save your profile.'),true);return input?.focus()}saveProfileAndSync({name:name.slice(0,36)})});
     $('settingsProfileName')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$('settingsProfileSave')?.click()}});
+    $('settingsProfileCopyId')?.addEventListener('click',async()=>{const id=$('settingsProfilePublicIdValue')?.textContent?.trim();if(!id||id.includes('#')===false)return;try{await navigator.clipboard.writeText(id);setProfileFeedback(t('ID copiado.','ID copied.'))}catch{setProfileFeedback(t('Não foi possível copiar. Pressione e segure o ID para selecioná-lo.','Could not copy it. Press and hold the ID to select it.'),true)}});
     const cropDialog=$('profileCropDialog'),cropViewport=$('profileCropViewport');
     cropDialog?.addEventListener('close',clearCropSession);
     $('profileCropDismiss')?.addEventListener('click',()=>cropDialog?.close());
@@ -140,7 +159,7 @@
     $('settingsProfileFile')?.addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{await openCropEditor(file)}catch(error){setProfileFeedback(error.message||t('Não foi possível carregar essa imagem.','Could not load this image.'),true)}finally{event.target.value=''}});
     $('settingsProfileCropToggle')?.addEventListener('click',async()=>{const avatar=read().profile?.avatarData;if(!avatar)return;try{const response=await fetch(avatar);if(!response.ok)throw new Error();await openCropEditor(await response.blob())}catch(error){setProfileFeedback(t('Escolha o arquivo original para ajustar o recorte.','Choose the original file to adjust the crop.'),true)}});
     $('settingsProfileRemove')?.addEventListener('click',()=>saveProfileAndSync({avatarData:'',avatarRotation:0}));
-    window.addEventListener('elora-profile-change',renderProfile);window.addEventListener('elora-cloud-state-applied',renderProfile);window.addEventListener('elora-sync-status',renderProfile);window.addEventListener('elora-language-change',renderProfile);
+    window.addEventListener('elora-profile-change',renderProfile);window.addEventListener('elora-cloud-state-applied',renderProfile);window.addEventListener('elora-sync-status',renderProfile);window.addEventListener('elora-account-state-change',renderProfile);window.addEventListener('elora-public-id',renderProfile);window.addEventListener('elora-language-change',renderProfile);
     window.addEventListener('elora-sync-feedback',event=>{const message=event.detail?.message;if(message)setProfileFeedback(message,event.detail?.isError,'sync');else if($('settingsProfileFeedback')?.dataset.kind==='sync')setProfileFeedback('')});
     renderProfile();
   }
