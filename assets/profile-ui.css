@@ -13,3 +13,4 @@
 
 .settings-profile-feedback{margin:8px 0 0;color:var(--accent);font-size:12px;font-weight:700}
 .settings-profile-feedback[hidden]{display:none}
+.settings-profile-feedback[data-error="true"]{color:#ff8d8d}

@@ -189,6 +189,7 @@
       const node = document.getElementById(id);
       if (node) { node.textContent = lastMessage; node.dataset.error = String(isError); }
     }
+    window.dispatchEvent(new CustomEvent('elora-sync-feedback', { detail: { message: lastMessage, isError: lastMessageError } }));
   }
   function setStatus(text, stateName) {
     const node = document.getElementById('settingsAccountStatus');
@@ -446,7 +447,7 @@
   }
   async function syncNow() {
     if (isGuestMode()) { notify(); return false; }
-    if (syncing) { syncQueued = true; return false; }
+    if (syncing) { syncQueued = true; setFeedback(t('Uma sincronização está em andamento. Seu perfil ficou salvo e será enviado em seguida.', 'A sync is already running. Your profile is saved and will be sent next.')); return false; }
     if (!navigator.onLine) { setStatus(t('Modo offline', 'Offline mode'), 'offline'); notify(); return false; }
     if (!session?.user) { notify(); return false; }
     const currentOwner = originalGet.call(localStorage, OWNER_KEY);
