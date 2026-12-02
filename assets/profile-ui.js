@@ -23,12 +23,14 @@
     }).catch(error=>setProfileFeedback(error?.message||t('Perfil salvo neste aparelho; não foi possível sincronizar.','Profile saved on this device; sync failed.'),true,'sync'));
   }
   function renderProfile(){
-    const state=read(),profile=state.profile||{},name=String(profile.name||'').trim(),avatar=String(profile.avatarData||'');
+    const state=read(),profile=state.profile||{},name=String(profile.name||'').trim(),avatar=String(profile.avatarData||''),savedRotation=Math.max(-12,Math.min(12,Number(profile.avatarRotation)||0)),rotationPanel=$('settingsProfileAdjust'),rotationInput=$('settingsProfileRotation'),rotation=rotationPanel&&!rotationPanel.hidden&&rotationInput?Math.max(-12,Math.min(12,Number(rotationInput.value)||0)):savedRotation;
     for(const [imageId,initialId] of [['headerProfileImage','headerProfileInitials'],['popoverProfileImage','popoverProfileInitials'],['settingsProfileImage','settingsProfileInitials']]){
       const image=$(imageId),fallback=$(initialId);if(!image||!fallback)continue;
+      image.style.transform=avatar?`rotate(${rotation}deg)`:'';
       if(avatar){image.onerror=()=>{image.hidden=true;fallback.hidden=false;fallback.textContent=initials(name);setProfileFeedback(t('A foto salva não pôde ser exibida neste aparelho.','The saved photo could not be displayed on this device.'),true,'image')};image.onload=()=>{image.hidden=false;fallback.hidden=true;const feedback=$('settingsProfileFeedback');if(feedback?.dataset.kind==='image')setProfileFeedback('')};image.src=avatar;image.hidden=false;fallback.hidden=true}else{image.onerror=null;image.onload=null;image.removeAttribute('src');image.hidden=true;fallback.hidden=false;fallback.textContent=initials(name);const feedback=$('settingsProfileFeedback');if(feedback?.dataset.kind==='image')setProfileFeedback('')}
     }
     const removePhoto=$('settingsProfileRemove');if(removePhoto)removePhoto.hidden=!avatar;
+    const adjustPhoto=$('settingsProfileAdjustToggle');if(adjustPhoto)adjustPhoto.hidden=!avatar;
     if($('settingsProfileName')&&document.activeElement!==$('settingsProfileName'))$('settingsProfileName').value=name;
     if($('popoverProfileName'))$('popoverProfileName').textContent=name||'Seu perfil';
     if($('popoverProfileEmail'))$('popoverProfileEmail').textContent=readAccount()?.email||'';
@@ -43,6 +45,11 @@
     if(signature)signature.textContent=name?'um passo de cada vez':'um passo de cada vez';
   }
   function readAccount(){try{return JSON.parse(localStorage.getItem('elora_sync_account_v1')||'{}')}catch{return{}}}
+  function previewAvatarRotation(value){
+    const angle=Math.max(-12,Math.min(12,Number(value)||0));
+    for(const id of ['headerProfileImage','popoverProfileImage','settingsProfileImage']){const image=$(id);if(image)image.style.transform=`rotate(${angle}deg)`}
+    const output=$('settingsProfileRotationValue');if(output)output.textContent=`${angle>0?'+':''}${angle}°`;
+  }
   async function compressImage(file){
     if(!file||!file.type.startsWith('image/'))throw new Error('Escolha uma imagem válida.');
     if(file.size>12*1024*1024)throw new Error('A imagem precisa ter menos de 12 MB.');
@@ -70,8 +77,27 @@
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu&&!menu.hidden){closeMenu();button?.focus()}});
     $('settingsProfileSave')?.addEventListener('click',()=>{const input=$('settingsProfileName'),name=String(input?.value||'').trim();if(!name){setProfileFeedback(t('Digite seu nome para salvar o perfil.','Enter your name to save your profile.'),true);return input?.focus()}saveProfileAndSync({name:name.slice(0,36)})});
     $('settingsProfileName')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$('settingsProfileSave')?.click()}});
-    $('settingsProfileFile')?.addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const name=String($('settingsProfileName')?.value||'').trim();saveProfileAndSync({...(name?{name:name.slice(0,36)}:{}),avatarData:await compressImage(file)})}catch(error){setProfileFeedback(error.message||t('Não foi possível carregar essa imagem.','Could not load this image.'),true)}finally{event.target.value=''}});
-    $('settingsProfileRemove')?.addEventListener('click',()=>saveProfileAndSync({avatarData:''}));
+    $('settingsProfileFile')?.addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const name=String($('settingsProfileName')?.value||'').trim();saveProfileAndSync({...(name?{name:name.slice(0,36)}:{}),avatarData:await compressImage(file),avatarRotation:0})}catch(error){setProfileFeedback(error.message||t('Não foi possível carregar essa imagem.','Could not load this image.'),true)}finally{event.target.value=''}});
+    $('settingsProfileRemove')?.addEventListener('click',()=>saveProfileAndSync({avatarData:'',avatarRotation:0}));
+    const adjustToggle=$('settingsProfileAdjustToggle'),adjustPanel=$('settingsProfileAdjust'),rotationInput=$('settingsProfileRotation');
+    adjustToggle?.addEventListener('click',()=>{
+      const angle=Math.max(-12,Math.min(12,Number(read().profile?.avatarRotation)||0));
+      if(rotationInput)rotationInput.value=String(angle);
+      previewAvatarRotation(angle);
+      if(adjustPanel)adjustPanel.hidden=false;
+      rotationInput?.focus();
+    });
+    rotationInput?.addEventListener('input',()=>previewAvatarRotation(rotationInput.value));
+    $('settingsProfileAdjustCancel')?.addEventListener('click',()=>{
+      previewAvatarRotation(read().profile?.avatarRotation||0);
+      if(adjustPanel)adjustPanel.hidden=true;
+      adjustToggle?.focus();
+    });
+    $('settingsProfileAdjustSave')?.addEventListener('click',()=>{
+      saveProfileAndSync({avatarRotation:Math.max(-12,Math.min(12,Number(rotationInput?.value)||0))});
+      if(adjustPanel)adjustPanel.hidden=true;
+      adjustToggle?.focus();
+    });
     window.addEventListener('elora-profile-change',renderProfile);window.addEventListener('elora-cloud-state-applied',renderProfile);window.addEventListener('elora-sync-status',renderProfile);window.addEventListener('elora-language-change',renderProfile);
     window.addEventListener('elora-sync-feedback',event=>{const message=event.detail?.message;if(message)setProfileFeedback(message,event.detail?.isError,'sync');else if($('settingsProfileFeedback')?.dataset.kind==='sync')setProfileFeedback('')});
     renderProfile();
