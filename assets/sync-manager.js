@@ -721,6 +721,41 @@
     const authForm = document.getElementById('eloraAuthForm');
     const forgotForm = document.getElementById('authForgotForm');
     const recoveryForm = document.getElementById('authRecoveryForm');
+    const signupPassword = document.getElementById('authPassword');
+    const passwordConfirmGroup = document.getElementById('authPasswordConfirmGroup');
+    const passwordConfirm = document.getElementById('authPasswordConfirm');
+    const passwordMatchMessage = document.getElementById('authPasswordMatchMessage');
+    const passwordStitches = document.getElementById('authPasswordStitches');
+    if (passwordStitches && !passwordStitches.childElementCount) {
+      for (let index = 0; index < 8; index++) passwordStitches.append(document.createElement('span'));
+    }
+    const updatePasswordMatch = () => {
+      if (!signupPassword || !passwordConfirm) return false;
+      const first = signupPassword.value, second = passwordConfirm.value;
+      let matchingPrefix = 0;
+      while (matchingPrefix < first.length && matchingPrefix < second.length && first[matchingPrefix] === second[matchingPrefix]) matchingPrefix++;
+      const matches = second.length > 0 && first === second;
+      const stillMatching = Boolean(second) && first.startsWith(second) && !matches;
+      const status = matches ? 'match' : !second || stillMatching ? 'waiting' : 'mismatch';
+      if (passwordMatchMessage) {
+        passwordMatchMessage.dataset.state = status;
+        passwordMatchMessage.textContent = matches
+          ? t('Senhas iguais.', 'Passwords match.')
+          : status === 'mismatch'
+            ? t('As senhas ainda não coincidem.', 'Passwords do not match yet.')
+            : stillMatching
+              ? t('Até aqui, elas estão iguais.', 'They match so far.')
+              : t('Digite a senha novamente para confirmar.', 'Enter your password again to confirm.');
+      }
+      passwordConfirm.setCustomValidity(second && !matches ? t('As senhas não coincidem.', 'The passwords do not match.') : '');
+      passwordConfirm.setAttribute('aria-invalid', String(Boolean(second && !matches && status === 'mismatch')));
+      if (passwordStitches) {
+        const progress = Math.min(passwordStitches.children.length, Math.floor(matchingPrefix / Math.max(first.length, second.length, 1) * passwordStitches.children.length));
+        [...passwordStitches.children].forEach((stitch, index) => stitch.classList.toggle('is-stitched', index < progress));
+        passwordStitches.classList.toggle('is-complete', matches);
+      }
+      return matches;
+    };
     const setAuthMode = mode => {
       authMode = ['signup', 'forgot', 'recovery'].includes(mode) ? mode : 'login';
       const signup = authMode === 'signup', forgot = authMode === 'forgot', recovery = authMode === 'recovery';
@@ -746,6 +781,13 @@
       if (name) { name.hidden = !signup; name.required = signup; name.autocomplete = signup ? 'name' : 'off'; }
       const password = document.getElementById('authPassword');
       if (password) password.autocomplete = signup ? 'new-password' : 'current-password';
+      if (passwordConfirmGroup) passwordConfirmGroup.hidden = !signup;
+      if (passwordConfirm) {
+        passwordConfirm.required = signup;
+        passwordConfirm.autocomplete = signup ? 'new-password' : 'off';
+        if (!signup) { passwordConfirm.value = ''; passwordConfirm.setCustomValidity(''); passwordConfirm.setAttribute('aria-invalid', 'false'); }
+      }
+      if (signup) updatePasswordMatch();
       const submit = document.getElementById('authSubmit');
       if (submit) submit.innerHTML = signup ? t('Criar conta <span aria-hidden="true">→</span>', 'Create account <span aria-hidden="true">→</span>') : t('Entrar no ELORA <span aria-hidden="true">→</span>', 'Sign in to ELORA <span aria-hidden="true">→</span>');
       setFeedback('');
@@ -770,8 +812,11 @@
       if (!email || !password) return setFeedback(t('Informe e-mail e senha.', 'Enter your email and password.'), true);
       if (authMode === 'signup' && !name) return setFeedback(t('Informe como podemos te chamar.', 'Tell us what to call you.'), true);
       if (authMode === 'signup' && password.length < 8) return setFeedback(t('Use uma senha com pelo menos 8 caracteres.', 'Use a password with at least 8 characters.'), true);
+      if (authMode === 'signup' && !updatePasswordMatch()) { setFeedback(t('As senhas não coincidem.', 'The passwords do not match.'), true); passwordConfirm?.focus(); return; }
       signIn(email, password, authMode === 'signup', name);
     });
+    signupPassword?.addEventListener('input', updatePasswordMatch);
+    passwordConfirm?.addEventListener('input', updatePasswordMatch);
     forgotForm?.addEventListener('submit', event => { event.preventDefault(); sendPasswordReset(document.getElementById('authForgotEmail')?.value.trim()); });
     recoveryForm?.addEventListener('submit', event => {
       event.preventDefault();
