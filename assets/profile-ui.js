@@ -45,6 +45,23 @@
   function readAccount(){try{return JSON.parse(localStorage.getItem('elora_sync_account_v1')||'{}')}catch{return{}}}
   let cropSession=null;
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  function rebaseCropGesture(){
+    const current=cropSession,points=current?[...current.pointers.values()]:[];if(!current)return;
+    if(!points.length){current.gesture=null;return}
+    if(points.length===1){const point=points[0];current.gesture={type:'drag',id:point.id,startX:point.x,startY:point.y,x:current.x,y:current.y};return}
+    const [a,b]=points,rect=$('profileCropViewport').getBoundingClientRect(),centerX=(a.x+b.x)/2-(rect.left+rect.width/2),centerY=(a.y+b.y)/2-(rect.top+rect.height/2);
+    current.gesture={type:'pinch',ids:[a.id,b.id],distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),zoom:current.zoom,x:current.x,y:current.y,centerX,centerY};
+  }
+  function moveCropPointer(event){
+    const current=cropSession,point=current?.pointers.get(event.pointerId);if(!current||!point)return;point.x=event.clientX;point.y=event.clientY;const gesture=current.gesture;
+    if(gesture?.type==='drag'&&gesture.id===event.pointerId){current.x=gesture.x+event.clientX-gesture.startX;current.y=gesture.y+event.clientY-gesture.startY}
+    else if(gesture?.type==='pinch'){
+      const a=current.pointers.get(gesture.ids[0]),b=current.pointers.get(gesture.ids[1]);if(!a||!b){rebaseCropGesture();return}
+      const rect=$('profileCropViewport').getBoundingClientRect(),centerX=(a.x+b.x)/2-(rect.left+rect.width/2),centerY=(a.y+b.y)/2-(rect.top+rect.height/2),zoom=clamp(gesture.zoom*Math.hypot(a.x-b.x,a.y-b.y)/gesture.distance,1,4),ratio=zoom/gesture.zoom;
+      current.x=centerX-(gesture.centerX-gesture.x)*ratio;current.y=centerY-(gesture.centerY-gesture.y)*ratio;current.zoom=zoom;
+    }
+    cropRender();
+  }
   function cropRender(){
     const current=cropSession,viewport=$('profileCropViewport'),image=$('profileCropImage');if(!current||!viewport||!image)return;
     const rect=viewport.getBoundingClientRect();if(!rect.width||!rect.height)return;
@@ -66,7 +83,7 @@
       if(window.createImageBitmap){try{bitmap=await window.createImageBitmap(file,{imageOrientation:'from-image'})}catch{bitmap=null}}
       const source=bitmap||await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Não foi possível abrir essa imagem.'));image.src=url});
       const width=Number(source.width||source.naturalWidth),height=Number(source.height||source.naturalHeight);if(!width||!height)throw new Error('Não foi possível abrir essa imagem.');
-      cropSession={source,bitmap,url,width,height,zoom:1,x:0,y:0,fit:1,drag:null};$('profileCropImage').src=url;$('profileCropZoom').value='1';
+      cropSession={source,bitmap,url,width,height,zoom:1,x:0,y:0,fit:1,pointers:new Map(),gesture:null};$('profileCropImage').src=url;$('profileCropZoom').value='1';
       const dialog=$('profileCropDialog');if(!dialog.open)dialog.showModal();requestAnimationFrame(cropRender);requestAnimationFrame(()=>$('profileCropCancel')?.focus({preventScroll:true}));
     }catch(error){bitmap?.close();URL.revokeObjectURL(url);cropSession=null;throw error}
   }
@@ -116,11 +133,10 @@
     $('profileCropSave')?.addEventListener('click',()=>{try{const avatarData=makeCroppedAvatar(),name=String($('settingsProfileName')?.value||'').trim();cropDialog?.close();saveProfileAndSync({...(name?{name:name.slice(0,36)}:{}),avatarData,avatarRotation:0})}catch(error){setProfileFeedback(error.message||t('Não foi possível salvar esse recorte.','Could not save this crop.'),true)}});
     $('profileCropZoom')?.addEventListener('input',event=>setCropZoom(event.target.value));
     cropViewport?.addEventListener('wheel',event=>{if(!cropSession)return;event.preventDefault();setCropZoom(cropSession.zoom*Math.exp(-event.deltaY*.0012),event.clientX,event.clientY)},{passive:false});
-    cropViewport?.addEventListener('pointerdown',event=>{if(!cropSession||(event.pointerType==='mouse'&&event.button!==0))return;event.preventDefault();cropViewport.setPointerCapture(event.pointerId);cropSession.drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,x:cropSession.x,y:cropSession.y};cropViewport.classList.add('is-dragging')});
-    cropViewport?.addEventListener('pointermove',event=>{const drag=cropSession?.drag;if(!drag||drag.id!==event.pointerId)return;cropSession.x=drag.x+event.clientX-drag.startX;cropSession.y=drag.y+event.clientY-drag.startY;cropRender()});
-    const endCropDrag=event=>{if(cropSession?.drag?.id===event.pointerId){cropSession.drag=null;cropViewport.classList.remove('is-dragging')}};
-    cropViewport?.addEventListener('pointerup',endCropDrag);cropViewport?.addEventListener('pointercancel',endCropDrag);cropViewport?.addEventListener('lostpointercapture',endCropDrag);
-    window.addEventListener('resize',cropRender);
+    cropViewport?.addEventListener('pointerdown',event=>{if(!cropSession||(event.pointerType==='mouse'&&event.button!==0))return;event.preventDefault();cropViewport.setPointerCapture(event.pointerId);cropSession.pointers.set(event.pointerId,{id:event.pointerId,x:event.clientX,y:event.clientY});rebaseCropGesture();cropViewport.classList.add('is-dragging')});
+    cropViewport?.addEventListener('pointermove',moveCropPointer);
+    const endCropPointer=event=>{if(!cropSession?.pointers.has(event.pointerId))return;cropSession.pointers.delete(event.pointerId);rebaseCropGesture();cropViewport.classList.toggle('is-dragging',cropSession.pointers.size>0)};
+    cropViewport?.addEventListener('pointerup',endCropPointer);cropViewport?.addEventListener('pointercancel',endCropPointer);cropViewport?.addEventListener('lostpointercapture',endCropPointer);    window.addEventListener('resize',cropRender);
     $('settingsProfileFile')?.addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{await openCropEditor(file)}catch(error){setProfileFeedback(error.message||t('Não foi possível carregar essa imagem.','Could not load this image.'),true)}finally{event.target.value=''}});
     $('settingsProfileCropToggle')?.addEventListener('click',async()=>{const avatar=read().profile?.avatarData;if(!avatar)return;try{const response=await fetch(avatar);if(!response.ok)throw new Error();await openCropEditor(await response.blob())}catch(error){setProfileFeedback(t('Escolha o arquivo original para ajustar o recorte.','Choose the original file to adjust the crop.'),true)}});
     $('settingsProfileRemove')?.addEventListener('click',()=>saveProfileAndSync({avatarData:'',avatarRotation:0}));
